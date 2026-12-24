@@ -1,0 +1,33 @@
+# On every push, GitHub starts a new Ubuntu virtual machine and runs the full setup on it.
+name: Test on a clean server
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  clean-vm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the scripts for mistakes
+        run: shellcheck ./*.sh
+      - name: Set up the server and run the health check
+        run: sudo bash setup.sh
+      - name: Run setup again, which must be safe
+        run: sudo bash setup.sh
+      - name: The app must come back after a crash
+        run: |
+          sudo pkill -9 -u pkgcheck
+          sleep 3
+          sudo bash health_check.sh
+      - name: The health check must catch wrong permissions
+        run: |
+          sudo chmod 644 /etc/pkgcheck/app.env
+          if sudo bash health_check.sh; then exit 1; fi
+          sudo chmod 640 /etc/pkgcheck/app.env
+      - name: Ask the service about a real package
+        run: sudo bash check_package.sh flask 2.0.1
+      - name: Clean up
+        run: sudo bash cleanup.sh
