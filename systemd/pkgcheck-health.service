@@ -1,0 +1,8 @@
+# Runs the health check once. pkgcheck-health.timer starts it.
+# See results with: journalctl -u pkgcheck-health
+[Unit]
+Description=Health check for the package check service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/pkgcheck/health_check.sh

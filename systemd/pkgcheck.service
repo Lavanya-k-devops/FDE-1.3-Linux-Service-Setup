@@ -1,0 +1,17 @@
+# Keeps the app running: starts it at boot and restarts it after a crash.
+[Unit]
+Description=Package check service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pkgcheck
+EnvironmentFile=/etc/pkgcheck/app.env
+ExecStart=/usr/bin/python3 /opt/pkgcheck/app.py
+Restart=always
+RestartSec=2
+StandardOutput=append:/var/log/pkgcheck/app.log
+StandardError=append:/var/log/pkgcheck/app.log
+
+[Install]
+WantedBy=multi-user.target

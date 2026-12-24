@@ -1,0 +1,97 @@
+### machine
+Ubuntu 24.04.5 LTS, uptime up 2 minutes
+id: ‘pkgcheck’: no such user
+### first setup
+2026-12-24 06:03:23 1. Created service user pkgcheck
+2026-12-24 06:03:24 2. Folders and permissions are set
+2026-12-24 06:03:25 3. Created /etc/pkgcheck/app.env with a new random token
+2026-12-24 06:03:33 4. Started with systemd
+2026-12-24 06:03:33 5. Running the health check
+=== HEALTH CHECK 2026-12-24 06:03:33 ===
+PASS  Service user pkgcheck exists
+PASS  App answers 200 on port 8000
+PASS  App runs as pkgcheck, not root
+PASS  App folder is 750, root:pkgcheck
+PASS  Settings file is 640, root:pkgcheck
+PASS  Other users cannot read the token
+PASS  Requests without the token are refused
+PASS  Disk is below 90% full
+RESULT: HEALTHY
+exit code: 0
+### setup again
+2026-12-24 06:03:39 1. User pkgcheck already exists
+2026-12-24 06:03:39 2. Folders and permissions are set
+2026-12-24 06:03:39 3. Keeping the settings already in /etc/pkgcheck/app.env
+2026-12-24 06:03:47 4. Started with systemd
+2026-12-24 06:03:47 5. Running the health check
+=== HEALTH CHECK 2026-12-24 06:03:48 ===
+PASS  Service user pkgcheck exists
+PASS  App answers 200 on port 8000
+PASS  App runs as pkgcheck, not root
+PASS  App folder is 750, root:pkgcheck
+PASS  Settings file is 640, root:pkgcheck
+PASS  Other users cannot read the token
+PASS  Requests without the token are refused
+PASS  Disk is below 90% full
+RESULT: HEALTHY
+exit code: 0
+### permissions
+/etc/pkgcheck:
+total 12
+drwxr-x---   2 root pkgcheck 4096 Dec 24 06:03 .
+drwxr-xr-x 107 root root     4096 Dec 24 06:03 ..
+-rw-r-----   1 root pkgcheck   76 Dec 24 06:03 app.env
+
+/opt/pkgcheck:
+total 16
+drwxr-x--- 2 root pkgcheck 4096 Dec 24 06:03 .
+drwxr-xr-x 3 root root     4096 Dec 24 06:03 ..
+-rw-r----- 1 root pkgcheck 3279 Dec 24 06:03 app.py
+-rw-r----- 1 root pkgcheck 2356 Dec 24 06:03 health_check.sh
+
+/var/log/pkgcheck:
+total 12
+drwxr-x---  2 pkgcheck pkgcheck 4096 Dec 24 06:03 .
+drwxrwxr-x 10 root     syslog   4096 Dec 24 06:03 ..
+-rw-r-----  1 pkgcheck pkgcheck  755 Dec 24 06:03 app.log
+cat: /etc/pkgcheck/app.env: Permission denied
+normal user reads token, exit code: 1
+### systemd
+enabled
+enabled
+active
+active
+pkgcheck /usr/bin/python3 /opt/pkgcheck/app.py
+### crash
+=== HEALTH CHECK 2026-12-24 06:03:56 ===
+PASS  Service user pkgcheck exists
+PASS  App answers 200 on port 8000
+PASS  App runs as pkgcheck, not root
+PASS  App folder is 750, root:pkgcheck
+PASS  Settings file is 640, root:pkgcheck
+PASS  Other users cannot read the token
+PASS  Requests without the token are refused
+PASS  Disk is below 90% full
+RESULT: HEALTHY
+exit code: 0
+### wrong permission
+=== HEALTH CHECK 2026-12-24 06:03:58 ===
+PASS  Service user pkgcheck exists
+PASS  App answers 200 on port 8000
+PASS  App runs as pkgcheck, not root
+PASS  App folder is 750, root:pkgcheck
+FAIL  Settings file is 640, root:pkgcheck
+PASS  Other users cannot read the token
+PASS  Requests without the token are refused
+PASS  Disk is below 90% full
+RESULT: UNHEALTHY, 1 check(s) failed
+exit code: 1
+Job for pkgcheck-health.service failed because the control process exited with error code.
+See "systemctl status pkgcheck-health.service" and "journalctl -xeu pkgcheck-health.service" for details.
+scheduled check exit code: 1
+● pkgcheck-health.service loaded failed failed Health check for the package check service
+after fix: 0
+Dec 24 06:04:04 ubuntu bash[1705]: RESULT: HEALTHY
+Dec 24 06:04:04 ubuntu systemd[1]: pkgcheck-health.service: Deactivated successfully.
+Dec 24 06:04:04 ubuntu systemd[1]: Finished pkgcheck-health.service - Health check for the package check service.
+Dec 24 06:04:04 ubuntu systemd[1]: pkgcheck-health.service: Consumed 1.573s CPU time.
